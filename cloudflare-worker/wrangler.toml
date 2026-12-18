@@ -1,0 +1,7 @@
+name = "rideplot-edge"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "RIDEPLOT_BEACON"
+id = "0a462e5fdd5c4ca6b02949962538794b"

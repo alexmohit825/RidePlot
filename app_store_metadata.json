@@ -1,0 +1,23 @@
+{
+  "app_name": "RidePlot: Bike Route & GPS",
+  "subtitle": "Gravel, Road & Climb Cockpit",
+  "bundle_id": "com.alexmohit.RidePlot",
+  "sku": "RIDEPLOT_IOS_2026",
+  "version": "1.0.0",
+  "copyright": "2026 A. Alex Mohit",
+  "primary_category": "NAVIGATION",
+  "secondary_category": "HEALTH_AND_FITNESS",
+  "price_tier": "0",
+  "keywords": "ride,plot,cycling,komoot,rwgps,gpx,trail,bikepacking,varia,radar,elevation,cadence,map,offline,tour",
+  "promotional_text": "Plan gravel, road, and quiet bike routes with surface breakdowns, live ClimbPro profiles, headwind forecasts, custom cue sheets, and Garmin Varia BLE radar.",
+  "description": "RidePlot combines precision cycling route planning with a pro handlebar GPS bike computer.\n\nPLAN SMARTER ROUTES\n- Multi-profile cycling router for Road, Gravel, MTB, Quiet Low-Traffic roads, and E-Bike.\n- Surface & Waytype Breakdown bars show exact percentages of pavement, gravel, dirt, cycleways, and main roads before you roll out.\n- Traffic Stress Score (LTS 1-4) helps you avoid high-speed arterials.\n- Automatic Climb Detection categorizes every climb (Cat 4 to HC) with grade-colored profiles.\n- Time-Warped Wind & Weather Timeline forecasts headwinds, tailwinds, temperature, and rain matched to your projected arrival time along the route.\n- Search Along Route finds drinking water, cafes, bike shops, repair stations, and restrooms.\n- Editable Cue Sheets let you add custom turn or water alerts, plus lossless GPX import and export.\n\nPRO HANDLEBAR COCKPIT\n- Switchable CyclOSM cycling topo, OpenTopo, Standard, and Satellite map layers with offline corridor caching.\n- Live ClimbPro Drawer shows your real-time position, remaining climb distance, vertical gain, and live gradient.\n- Hands-free Voice Turn-by-Turn navigation works with your screen locked and ducks background audio.\n- CoreBluetooth Sensor Hub connects BLE Heart Rate, Speed/Cadence, Power Meters, and Garmin Varia Rearview Radar with live approaching-vehicle threat alerts.\n- OLED Smart-Dim Battery Mode extends battery life on all-day rides.\n- Live Safety Beacon lets family and friends follow your ride progress on a live web map.\n- Syncs completed rides to Apple Health.",
+  "support_url": "https://github.com/alexmohit825/RidePlot",
+  "marketing_url": "https://github.com/alexmohit825/RidePlot",
+  "privacy_policy_url": "https://github.com/alexmohit825/RidePlot/blob/main/PRIVACY.md",
+  "review_contact": {
+    "first_name": "Alex",
+    "last_name": "Mohit",
+    "email": "mohalex@gmail.com",
+    "phone": "+12066795710"
+  }
+}

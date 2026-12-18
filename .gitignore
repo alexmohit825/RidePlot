@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.wrangler/
+ios/RidePlot.xcodeproj/
+ios/build/
+*.ipa
+*.xcarchive
+*.p8
+*.p12
+*.mobileprovision

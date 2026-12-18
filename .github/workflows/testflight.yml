@@ -1,0 +1,68 @@
+name: RidePlot iOS TestFlight CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-upload:
+    name: Build & Upload RidePlot to TestFlight
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 16
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer 2>/dev/null || true
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate RidePlot.xcodeproj
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Configure App Store Connect API Key
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$HOME/.private_keys"
+          printf "%s" "$ASC_PRIVATE_KEY" > "$HOME/.private_keys/AuthKey_38F6WA87DU.p8"
+          chmod 600 "$HOME/.private_keys/AuthKey_38F6WA87DU.p8"
+
+      - name: Archive RidePlot (iOS arm64)
+        working-directory: ios
+        run: |
+          xcodebuild archive \
+            -project RidePlot.xcodeproj \
+            -scheme RidePlot \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/RidePlot.xcarchive \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            MARKETING_VERSION="1.0.0" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Assert Compiled Binary & Info.plist Integrity (Anti-Leap 7)
+        working-directory: ios
+        run: |
+          APP_PATH="build/RidePlot.xcarchive/Products/Applications/RidePlot.app"
+          test -d "$APP_PATH"
+          plutil -p "$APP_PATH/Info.plist" | grep -E "CFBundleIdentifier|NSLocationWhenInUseUsageDescription|NSBluetoothAlwaysUsageDescription|ITSAppUsesNonExemptEncryption"
+
+      - name: Export & Upload to App Store Connect (TestFlight)
+        working-directory: ios
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/RidePlot.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.private_keys/AuthKey_38F6WA87DU.p8" \
+            -authenticationKeyID "38F6WA87DU" \
+            -authenticationKeyIssuerID "73c7355a-beef-4d79-919d-c3d7dec7747a"
