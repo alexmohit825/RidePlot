@@ -59,7 +59,7 @@ jobs:
         run: |
           APP_PATH="build/RidePlot.xcarchive/Products/Applications/RidePlot.app"
           test -d "$APP_PATH"
-          plutil -p "$APP_PATH/Info.plist" | grep -E "CFBundleIdentifier|NSLocationWhenInUseUsageDescription|NSBluetoothAlwaysUsageDescription|ITSAppUsesNonExemptEncryption"
+          plutil -p "$APP_PATH/Info.plist" | grep -E "CFBundleIdentifier|NSLocationWhenInUseUsageDescription|NSBluetoothAlwaysUsageDescription|NSHealthUpdateUsageDescription|ITSAppUsesNonExemptEncryption|rideplot"
 
       - name: Export & Upload to App Store Connect (TestFlight)
         working-directory: ios

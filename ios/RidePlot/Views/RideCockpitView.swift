@@ -1,15 +1,20 @@
 import SwiftUI
 import StoreKit
+import UIKit
 
 struct RideCockpitView: View {
     @EnvironmentObject var store: RouteStore
     @EnvironmentObject var engine: LocationRideEngine
     @EnvironmentObject var ble: BLESensorHub
+    @EnvironmentObject var healthKit: HealthKitSyncService
+    @EnvironmentObject var strava: StravaSyncService
     @Environment(\.requestReview) private var requestReview
 
     @State private var cockpitMode: Int = 1 // 0 = Map, 1 = Split, 2 = Pro Data Grid
     @State private var oledBatteryMode: Bool = false
-    @State private var mapLayer: MapLayerStyle = .cyclosm
+    @State private var mapLayer: MapLayerStyle = .standard
+    @State private var centerOnUserTrigger: Int = 0
+    @State private var followHeading: Bool = true
     @State private var showFinishConfirm: Bool = false
     @State private var showBeaconShare: Bool = false
 
@@ -64,7 +69,15 @@ struct RideCockpitView: View {
         }
         .alert("Finish & Save Ride?", isPresented: $showFinishConfirm) {
             Button("Save Ride") {
-                if engine.finishRide(store: store) != nil {
+                if let saved = engine.finishRide(store: store) {
+                    Task {
+                        if healthKit.autoSyncEnabled {
+                            try? await healthKit.saveRide(saved)
+                        }
+                        if strava.isConnected && strava.autoUploadEnabled {
+                            try? await strava.uploadRide(saved)
+                        }
+                    }
                     if store.completedRideCount >= 3 {
                         requestReview()
                     }
@@ -146,19 +159,38 @@ struct RideCockpitView: View {
     }
 
     private var mapPane: some View {
-        MapCanvasView(
-            mapLayer: mapLayer,
-            colorOverlay: .grade,
-            waypoints: engine.activeRoute?.waypoints ?? [],
-            geometry: engine.activeRoute?.geometry ?? [],
-            elevationProfile: engine.activeRoute?.elevationProfile ?? [],
-            climbs: engine.activeRoute?.climbs ?? [],
-            pois: [],
-            scrubCoordinate: nil,
-            followUserHeading: true,
-            fitTrigger: 0,
-            onMapTap: nil
-        )
+        ZStack(alignment: .bottomTrailing) {
+            MapCanvasView(
+                mapLayer: mapLayer,
+                colorOverlay: .grade,
+                waypoints: engine.activeRoute?.waypoints ?? [],
+                geometry: engine.activeRoute?.geometry ?? [],
+                elevationProfile: engine.activeRoute?.elevationProfile ?? [],
+                climbs: engine.activeRoute?.climbs ?? [],
+                pois: [],
+                scrubCoordinate: nil,
+                followUserHeading: followHeading,
+                fitTrigger: 0,
+                centerOnUserTrigger: centerOnUserTrigger,
+                onMapTap: nil
+            )
+
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .medium)
+                generator.impactOccurred()
+                followHeading = true
+                centerOnUserTrigger += 1
+            } label: {
+                Image(systemName: "location.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 42, height: 42)
+                    .background(Color.accentColor, in: Circle())
+                    .shadow(color: .black.opacity(0.35), radius: 5, y: 2)
+            }
+            .padding(12)
+            .accessibilityLabel("Recenter on rider location")
+        }
     }
 
     private var telemetryCompactBar: some View {

@@ -32,5 +32,6 @@ targets:
         PRODUCT_NAME: RidePlot
         DISPLAY_NAME: RidePlot
         INFOPLIST_FILE: RidePlot/Info.plist
+        CODE_SIGN_ENTITLEMENTS: RidePlot/RidePlot.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: RidePlot
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"

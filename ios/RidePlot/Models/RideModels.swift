@@ -33,10 +33,11 @@ enum RideProfile: String, CaseIterable, Codable, Identifiable {
 }
 
 enum MapLayerStyle: String, CaseIterable, Identifiable {
+    case standard = "Smooth Vector"
+    case muted = "Dark Vector"
+    case hybrid = "Satellite"
     case cyclosm = "CyclOSM"
     case opentopo = "Topo"
-    case standard = "Apple"
-    case hybrid = "Satellite"
 
     var id: String { rawValue }
 }

@@ -5,6 +5,8 @@ struct RidePlotApp: App {
     @StateObject private var store = RouteStore.shared
     @StateObject private var engine = LocationRideEngine.shared
     @StateObject private var ble = BLESensorHub.shared
+    @StateObject private var healthKit = HealthKitSyncService.shared
+    @StateObject private var strava = StravaSyncService.shared
     @State private var selectedTab: Int = 0
 
     var body: some Scene {
@@ -37,6 +39,8 @@ struct RidePlotApp: App {
             .environmentObject(store)
             .environmentObject(engine)
             .environmentObject(ble)
+            .environmentObject(healthKit)
+            .environmentObject(strava)
             .preferredColorScheme(.dark)
             .onAppear {
                 engine.requestPermission()

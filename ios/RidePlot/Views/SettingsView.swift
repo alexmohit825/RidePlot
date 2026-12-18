@@ -5,11 +5,106 @@ struct SettingsView: View {
     @EnvironmentObject var store: RouteStore
     @EnvironmentObject var engine: LocationRideEngine
     @EnvironmentObject var ble: BLESensorHub
+    @EnvironmentObject var healthKit: HealthKitSyncService
+    @EnvironmentObject var strava: StravaSyncService
     @Environment(\.requestReview) private var requestReview
+
+    @State private var showStravaConfig: Bool = false
+    @State private var healthError: String?
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Connected Apps & Health") {
+                    // Apple Health (HealthKit)
+                    HStack {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Apple Health & Fitness")
+                                    .font(.subheadline.weight(.semibold))
+                                Text(healthKit.isAuthorized ? "Authorized · Syncs workouts & GPS maps" : "Sync completed cycling rides & routes")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "heart.fill")
+                                .foregroundStyle(.red)
+                        }
+                        Spacer()
+                        Button(healthKit.isAuthorized ? "Connected" : "Connect") {
+                            Task {
+                                do {
+                                    try await healthKit.requestAuthorization()
+                                    healthError = nil
+                                } catch {
+                                    healthError = error.localizedDescription
+                                }
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(healthKit.isAuthorized ? .green : .red)
+                    }
+
+                    Toggle("Auto-Sync Rides to Apple Health", isOn: $healthKit.autoSyncEnabled)
+
+                    if let msg = healthKit.lastSyncMessage {
+                        Text(msg).font(.caption).foregroundStyle(.green)
+                    }
+                    if let err = healthError {
+                        Text(err).font(.caption).foregroundStyle(.red)
+                    }
+
+                    // Strava OAuth
+                    HStack {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Strava")
+                                    .font(.subheadline.weight(.semibold))
+                                Text(strava.isConnected ? "Connected as \(strava.athleteName ?? "Cyclist")" : "Auto-upload rides via Strava OAuth")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "flame.fill")
+                                .foregroundStyle(.orange)
+                        }
+                        Spacer()
+                        if strava.isConnected {
+                            Button("Disconnect", role: .destructive) {
+                                strava.disconnect()
+                            }
+                            .buttonStyle(.bordered)
+                        } else {
+                            Button("Setup") {
+                                showStravaConfig = true
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.orange)
+                        }
+                    }
+
+                    if strava.isConnected {
+                        Toggle("Auto-Upload Rides to Strava", isOn: $strava.autoUploadEnabled)
+                    }
+                    if let msg = strava.statusMessage {
+                        Text(msg).font(.caption).foregroundStyle(.secondary)
+                    }
+
+                    // Garmin Connect / Wahoo ELEMNT / Komoot / RWGPS
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Garmin Connect · Wahoo · Komoot · RWGPS")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Supported via 1-tap GPX import/export in Plan & Library (open exported GPX directly in Garmin Connect or Wahoo ELEMNT).")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
+                            .foregroundStyle(.cyan)
+                    }
+                }
+
                 Section("Units & Planning Defaults") {
                     Picker("Measurement Units", selection: $store.unitSystem) {
                         ForEach(UnitSystem.allCases) { unit in
@@ -101,6 +196,39 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .sheet(isPresented: $showStravaConfig) {
+                NavigationStack {
+                    Form {
+                        Section("Strava API App Credentials") {
+                            TextField("Client ID", text: $strava.clientID)
+                                .keyboardType(.numberPad)
+                            SecureField("Client Secret", text: $strava.clientSecret)
+                            Text("Create a free personal Strava API app at strava.com/settings/api and set Authorization Callback Domain to: rideplot")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Section {
+                            Button {
+                                showStravaConfig = false
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                                    strava.connect()
+                                }
+                            } label: {
+                                Label("Authorize with Strava", systemImage: "flame.fill")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.orange)
+                        }
+                    }
+                    .navigationTitle("Connect Strava")
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { showStravaConfig = false }
+                        }
+                    }
+                }
+            }
         }
     }
 }

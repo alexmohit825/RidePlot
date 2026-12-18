@@ -30,6 +30,23 @@
     <string>RidePlot uses background location access to record rides, announce turn-by-turn voice cues with the screen locked, and update your Live Safety Beacon.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>RidePlot uses Bluetooth Low Energy to connect to cycling heart rate monitors, speed/cadence sensors, power meters, and Garmin Varia rearview radar.</string>
+    <key>NSHealthShareUsageDescription</key>
+    <string>RidePlot reads cycling workout history from Apple Health to unify your ride log and personal fitness stats.</string>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>RidePlot saves your completed cycling rides, distance, elevation, calories, and GPS routes directly to Apple Health and Fitness.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLName</key>
+            <string>com.alexmohit.RidePlot</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>rideplot</string>
+            </array>
+        </dict>
+    </array>
     <key>UIBackgroundModes</key>
     <array>
         <string>location</string>

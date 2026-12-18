@@ -142,6 +142,7 @@ struct MapCanvasView: UIViewRepresentable {
     var scrubCoordinate: CLLocationCoordinate2D?
     var followUserHeading: Bool = false
     var fitTrigger: Int = 0
+    var centerOnUserTrigger: Int = 0
     var onMapTap: ((CLLocationCoordinate2D) -> Void)?
 
     func makeCoordinator() -> Coordinator {
@@ -151,49 +152,80 @@ struct MapCanvasView: UIViewRepresentable {
     func makeUIView(context: Context) -> MKMapView {
         let mapView = MKMapView(frame: .zero)
         mapView.delegate = context.coordinator
+
+        // Native GPU Metal vector map gestures (120Hz silky-smooth zoom, two-finger drag, rotate, pitch)
+        mapView.isZoomEnabled = true
+        mapView.isScrollEnabled = true
+        mapView.isRotateEnabled = true
+        mapView.isPitchEnabled = true
         mapView.showsUserLocation = true
         mapView.showsCompass = true
         mapView.showsScale = true
+        mapView.pointOfInterestFilter = .includingAll
 
-        // Default Seattle/Issaquah cycling hub if user location isn't resolved yet
-        let defaultCenter = LocationRideEngine.shared.currentLocation?.coordinate
-            ?? CLLocationCoordinate2D(latitude: 47.5301, longitude: -122.0326)
-        mapView.setRegion(
-            MKCoordinateRegion(center: defaultCenter, span: MKCoordinateSpan(latitudeDelta: 0.08, longitudeDelta: 0.08)),
-            animated: false
-        )
+        applyLayer(mapLayer, to: mapView)
+        context.coordinator.lastLayer = mapLayer
+
+        if let userLoc = LocationRideEngine.shared.currentLocation?.coordinate {
+            context.coordinator.didInitialUserCenter = true
+            mapView.setRegion(
+                MKCoordinateRegion(center: userLoc, span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04)),
+                animated: false
+            )
+        } else {
+            let fallback = CLLocationCoordinate2D(latitude: 47.5301, longitude: -122.0326)
+            mapView.setRegion(
+                MKCoordinateRegion(center: fallback, span: MKCoordinateSpan(latitudeDelta: 0.08, longitudeDelta: 0.08)),
+                animated: false
+            )
+        }
 
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
+        tap.cancelsTouchesInView = false
+        tap.numberOfTouchesRequired = 1
         mapView.addGestureRecognizer(tap)
         return mapView
+    }
+
+    private func applyLayer(_ layer: MapLayerStyle, to mapView: MKMapView) {
+        for overlay in mapView.overlays where overlay is MKTileOverlay {
+            mapView.removeOverlay(overlay)
+        }
+        switch layer {
+        case .standard:
+            let cfg = MKStandardMapConfiguration(elevationStyle: .realistic, emphasisStyle: .default)
+            cfg.showsTraffic = false
+            mapView.preferredConfiguration = cfg
+        case .muted:
+            let cfg = MKStandardMapConfiguration(elevationStyle: .realistic, emphasisStyle: .muted)
+            cfg.showsTraffic = false
+            mapView.preferredConfiguration = cfg
+        case .hybrid:
+            let cfg = MKHybridMapConfiguration(elevationStyle: .realistic)
+            mapView.preferredConfiguration = cfg
+        case .cyclosm:
+            let cfg = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+            mapView.preferredConfiguration = cfg
+            let tile = CachingCyclingTileOverlay(style: .cyclosm)
+            mapView.addOverlay(tile, level: .aboveLabels)
+        case .opentopo:
+            let cfg = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+            mapView.preferredConfiguration = cfg
+            let tile = CachingCyclingTileOverlay(style: .opentopo)
+            mapView.addOverlay(tile, level: .aboveLabels)
+        }
     }
 
     func updateUIView(_ mapView: MKMapView, context: Context) {
         context.coordinator.parent = self
 
-        // 1. Update Base Layer + Cycling Tile Overlay
+        // 1. Update Base Layer ONLY when layer actually changes
         if context.coordinator.lastLayer != mapLayer {
             context.coordinator.lastLayer = mapLayer
-            for overlay in mapView.overlays where overlay is MKTileOverlay {
-                mapView.removeOverlay(overlay)
-            }
-            switch mapLayer {
-            case .cyclosm:
-                mapView.mapType = .standard
-                let tile = CachingCyclingTileOverlay(style: .cyclosm)
-                mapView.addOverlay(tile, level: .aboveLabels)
-            case .opentopo:
-                mapView.mapType = .standard
-                let tile = CachingCyclingTileOverlay(style: .opentopo)
-                mapView.addOverlay(tile, level: .aboveLabels)
-            case .standard:
-                mapView.mapType = .standard
-            case .hybrid:
-                mapView.mapType = .hybrid
-            }
+            applyLayer(mapLayer, to: mapView)
         }
 
-        // 2. Update Route Polylines
+        // 2. Update Route Polylines ONLY when geometry or color mode changes
         let geomHash = "\(geometry.count)-\(geometry.first?.lat ?? 0)-\(geometry.last?.lon ?? 0)-\(colorOverlay.rawValue)"
         if context.coordinator.lastGeomHash != geomHash {
             context.coordinator.lastGeomHash = geomHash
@@ -210,17 +242,17 @@ struct MapCanvasView: UIViewRepresentable {
                     ]
                     let poly = GradeSegmentPolyline(coordinates: &coords, count: 2)
                     poly.strokeColor = Self.uiColor(forGrade: b.gradePct)
-                    mapView.addOverlay(poly, level: .aboveLabels)
+                    mapView.addOverlay(poly, level: .aboveRoads)
                 }
             } else if geometry.count >= 2 {
                 var coords = geometry.map { $0.coordinate }
                 let poly = GradeSegmentPolyline(coordinates: &coords, count: coords.count)
                 poly.strokeColor = UIColor(red: 1.0, green: 0.35, blue: 0.12, alpha: 1.0)
-                mapView.addOverlay(poly, level: .aboveLabels)
+                mapView.addOverlay(poly, level: .aboveRoads)
             }
         }
 
-        // 3. Update Annotations (Waypoints, Climbs, POIs, Scrub Cursor)
+        // 3. Update Annotations ONLY when waypoints/climbs/POIs/cursor change
         let annHash = "\(waypoints.count)-\(climbs.count)-\(pois.count)-\(scrubCoordinate?.latitude ?? -999)"
         if context.coordinator.lastAnnHash != annHash {
             context.coordinator.lastAnnHash = annHash
@@ -254,7 +286,7 @@ struct MapCanvasView: UIViewRepresentable {
             mapView.addAnnotations(anns)
         }
 
-        // 4. Fit route bounding box when triggered
+        // 4. Fit route bounding box ONLY when explicitly triggered
         if context.coordinator.lastFitTrigger != fitTrigger && geometry.count >= 2 {
             context.coordinator.lastFitTrigger = fitTrigger
             var coords = geometry.map { $0.coordinate }
@@ -266,11 +298,25 @@ struct MapCanvasView: UIViewRepresentable {
             )
         }
 
-        // 5. Heading-up cockpit tracking mode
-        if followUserHeading && mapView.userTrackingMode != .followWithHeading {
-            mapView.setUserTrackingMode(.followWithHeading, animated: true)
-        } else if !followUserHeading && mapView.userTrackingMode == .followWithHeading {
-            mapView.setUserTrackingMode(.none, animated: false)
+        // 5. One-tap "Center on Me" GPS recenter button
+        if context.coordinator.lastCenterTrigger != centerOnUserTrigger {
+            context.coordinator.lastCenterTrigger = centerOnUserTrigger
+            let targetCoord = mapView.userLocation.location?.coordinate ?? LocationRideEngine.shared.currentLocation?.coordinate
+            if let coord = targetCoord, CLLocationCoordinate2DIsValid(coord) {
+                let region = MKCoordinateRegion(
+                    center: coord,
+                    span: MKCoordinateSpan(latitudeDelta: 0.018, longitudeDelta: 0.018)
+                )
+                mapView.setRegion(region, animated: true)
+            } else {
+                LocationRideEngine.shared.requestPermission()
+            }
+        }
+
+        // 6. Heading-up cockpit tracking mode (only applied when toggled on/off, never fighting manual pan)
+        if context.coordinator.lastFollowHeading != followUserHeading {
+            context.coordinator.lastFollowHeading = followUserHeading
+            mapView.setUserTrackingMode(followUserHeading ? .followWithHeading : .none, animated: true)
         }
     }
 
@@ -290,16 +336,31 @@ struct MapCanvasView: UIViewRepresentable {
         var lastGeomHash: String = ""
         var lastAnnHash: String = ""
         var lastFitTrigger: Int = 0
+        var lastCenterTrigger: Int = 0
+        var lastFollowHeading: Bool = false
+        var didInitialUserCenter: Bool = false
 
         init(_ parent: MapCanvasView) {
             self.parent = parent
         }
 
         @objc func handleTap(_ gesture: UITapGestureRecognizer) {
-            guard let mapView = gesture.view as? MKMapView, let onTap = parent.onMapTap else { return }
+            guard gesture.state == .ended, let mapView = gesture.view as? MKMapView, let onTap = parent.onMapTap else { return }
             let pt = gesture.location(in: mapView)
             let coord = mapView.convert(pt, toCoordinateFrom: mapView)
             onTap(coord)
+        }
+
+        func mapView(_ mapView: MKMapView, didUpdate userLocation: MKUserLocation) {
+            // Smoothly auto-center ONCE when first GPS lock arrives so user immediately sees their own area
+            if !didInitialUserCenter, parent.waypoints.isEmpty, let loc = userLocation.location {
+                didInitialUserCenter = true
+                let region = MKCoordinateRegion(
+                    center: loc.coordinate,
+                    span: MKCoordinateSpan(latitudeDelta: 0.035, longitudeDelta: 0.035)
+                )
+                mapView.setRegion(region, animated: true)
+            }
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {

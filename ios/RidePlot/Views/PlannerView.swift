@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreLocation
+import UIKit
 
 struct PlannerView: View {
     @EnvironmentObject var store: RouteStore
@@ -7,13 +8,15 @@ struct PlannerView: View {
     @Binding var selectedTab: Int
 
     @State private var selectedProfile: RideProfile = .gravel
-    @State private var mapLayer: MapLayerStyle = .cyclosm
+    @State private var mapLayer: MapLayerStyle = .standard
     @State private var colorOverlay: RouteColorOverlay = .ember
     @State private var waypoints: [RouteWaypoint] = []
     @State private var activeDraft: SavedRoute?
     @State private var pois: [CorridorPOI] = []
     @State private var scrubSample: ElevationSample?
     @State private var fitTrigger: Int = 0
+    @State private var centerOnUserTrigger: Int = 0
+    @State private var followHeading: Bool = false
 
     @State private var isRouting: Bool = false
     @State private var isSearchingPOIs: Bool = false
@@ -41,8 +44,9 @@ struct PlannerView: View {
                 climbs: activeDraft?.climbs ?? [],
                 pois: pois,
                 scrubCoordinate: scrubSample.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) },
-                followUserHeading: false,
+                followUserHeading: followHeading,
                 fitTrigger: fitTrigger,
+                centerOnUserTrigger: centerOnUserTrigger,
                 onMapTap: { coord in
                     waypoints.append(RouteWaypoint(lat: coord.latitude, lon: coord.longitude))
                     if waypoints.count >= 2 {
@@ -151,6 +155,43 @@ struct PlannerView: View {
                 }
             }
             .padding(.top, 8)
+
+            // Floating Right-Edge 1-Tap "Center on Me" GPS Button
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    VStack(spacing: 10) {
+                        Button {
+                            let generator = UIImpactFeedbackGenerator(style: .medium)
+                            generator.impactOccurred()
+                            centerOnUserTrigger += 1
+                        } label: {
+                            Image(systemName: "location.fill")
+                                .font(.title3.weight(.bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 46, height: 46)
+                                .background(Color.accentColor, in: Circle())
+                                .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+                        }
+                        .accessibilityLabel("Center map on my location")
+
+                        Button {
+                            followHeading.toggle()
+                        } label: {
+                            Image(systemName: followHeading ? "location.north.line.fill" : "safari")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(followHeading ? .cyan : .white)
+                                .frame(width: 40, height: 40)
+                                .background(Color.black.opacity(0.75), in: Circle())
+                                .shadow(color: .black.opacity(0.3), radius: 5, y: 2)
+                        }
+                        .accessibilityLabel("Toggle compass heading follow")
+                    }
+                    .padding(.trailing, 14)
+                    .padding(.bottom, activeDraft != nil && isDrawerExpanded ? 320 : 120)
+                }
+            }
 
             // Bottom Intelligence Drawer (Komoot + RWGPS + ClimbPro + Weather)
             VStack {

@@ -4,11 +4,14 @@ import UniformTypeIdentifiers
 struct LibraryView: View {
     @EnvironmentObject var store: RouteStore
     @EnvironmentObject var engine: LocationRideEngine
+    @EnvironmentObject var healthKit: HealthKitSyncService
+    @EnvironmentObject var strava: StravaSyncService
     @Binding var selectedTab: Int
 
     @State private var segment: Int = 0
     @State private var showGPXImporter: Bool = false
     @State private var importError: String?
+    @State private var syncBanner: String?
     @State private var shareURL: URL?
     @State private var showShare: Bool = false
 
@@ -26,6 +29,13 @@ struct LibraryView: View {
                     Text(err)
                         .font(.caption)
                         .foregroundStyle(.red)
+                        .padding(.bottom, 6)
+                }
+
+                if let banner = syncBanner {
+                    Text(banner)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.green)
                         .padding(.bottom, 6)
                 }
 
@@ -167,17 +177,53 @@ struct LibraryView: View {
                             }
                             .font(.caption)
 
-                            Button {
-                                let xml = GPXCodec.exportRide(ride)
-                                let url = FileManager.default.temporaryDirectory.appendingPathComponent("RidePlot_Ride.gpx")
-                                try? xml.write(to: url, atomically: true, encoding: .utf8)
-                                shareURL = url
-                                showShare = true
-                            } label: {
-                                Label("Share / Export GPX", systemImage: "square.and.arrow.up")
-                                    .font(.caption.weight(.semibold))
+                            HStack(spacing: 8) {
+                                Button {
+                                    Task {
+                                        do {
+                                            try await healthKit.saveRide(ride)
+                                            syncBanner = "Saved to Apple Health!"
+                                        } catch {
+                                            importError = error.localizedDescription
+                                        }
+                                    }
+                                } label: {
+                                    Label("Apple Health", systemImage: "heart.fill")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(.red)
+
+                                if strava.isConnected {
+                                    Button {
+                                        Task {
+                                            do {
+                                                try await strava.uploadRide(ride)
+                                                syncBanner = "Uploaded to Strava!"
+                                            } catch {
+                                                importError = error.localizedDescription
+                                            }
+                                        }
+                                    } label: {
+                                        Label("Strava", systemImage: "arrow.up.circle.fill")
+                                            .font(.caption.weight(.semibold))
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .tint(.orange)
+                                }
+
+                                Button {
+                                    let xml = GPXCodec.exportRide(ride)
+                                    let url = FileManager.default.temporaryDirectory.appendingPathComponent("RidePlot_Ride.gpx")
+                                    try? xml.write(to: url, atomically: true, encoding: .utf8)
+                                    shareURL = url
+                                    showShare = true
+                                } label: {
+                                    Label("GPX", systemImage: "square.and.arrow.up")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .buttonStyle(.bordered)
                             }
-                            .buttonStyle(.bordered)
                             .padding(.top, 4)
                         }
                     }
