@@ -8,6 +8,8 @@ struct SettingsView: View {
     @EnvironmentObject var healthKit: HealthKitSyncService
     @EnvironmentObject var strava: StravaSyncService
     @Environment(\.requestReview) private var requestReview
+    @AppStorage("rideplot_hide_quickstart") private var hideQuickStart: Bool = false
+    @Binding var showQuickStart: Bool
 
     @State private var showStravaConfig: Bool = false
     @State private var healthError: String?
@@ -15,6 +17,18 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Quick-Start Guide") {
+                    Toggle("Show \"How RidePlot Works\" on Launch", isOn: Binding(
+                        get: { !hideQuickStart },
+                        set: { hideQuickStart = !$0 }
+                    ))
+                    Button {
+                        withAnimation(.easeOut(duration: 0.2)) { showQuickStart = true }
+                    } label: {
+                        Label("View Simple How-To Guide Now", systemImage: "questionmark.circle.fill")
+                    }
+                }
+
                 Section("Connected Apps & Health") {
                     // Apple Health (HealthKit)
                     HStack {

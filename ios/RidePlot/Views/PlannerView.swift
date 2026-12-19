@@ -6,6 +6,7 @@ struct PlannerView: View {
     @EnvironmentObject var store: RouteStore
     @EnvironmentObject var engine: LocationRideEngine
     @Binding var selectedTab: Int
+    @Binding var showQuickStart: Bool
 
     @State private var selectedProfile: RideProfile = .gravel
     @State private var mapLayer: MapLayerStyle = .standard
@@ -102,6 +103,17 @@ struct PlannerView: View {
                     }
 
                     Spacer()
+
+                    Button {
+                        withAnimation(.easeOut(duration: 0.2)) { showQuickStart = true }
+                    } label: {
+                        Image(systemName: "questionmark")
+                            .font(.caption.weight(.black))
+                            .foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.black.opacity(0.75), in: Circle())
+                    }
+                    .accessibilityLabel("How RidePlot Works")
 
                     // RWGPS Surgical Route Tools
                     if !waypoints.isEmpty {
