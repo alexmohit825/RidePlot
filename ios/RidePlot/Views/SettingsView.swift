@@ -68,54 +68,56 @@ struct SettingsView: View {
                         Text(err).font(.caption).foregroundStyle(.red)
                     }
 
-                    // Strava OAuth
-                    HStack {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Strava")
-                                    .font(.subheadline.weight(.semibold))
-                                Text(strava.isConnected ? "Connected as \(strava.athleteName ?? "Cyclist")" : "Auto-upload rides via Strava OAuth")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: "flame.fill")
-                                .foregroundStyle(.orange)
-                        }
-                        Spacer()
-                        if strava.isConnected {
-                            Button("Disconnect", role: .destructive) {
-                                strava.disconnect()
-                            }
-                            .buttonStyle(.bordered)
-                        } else {
-                            Button("Setup") {
-                                showStravaConfig = true
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.orange)
-                        }
-                    }
-
-                    if strava.isConnected {
-                        Toggle("Auto-Upload Rides to Strava", isOn: $strava.autoUploadEnabled)
-                    }
-                    if let msg = strava.statusMessage {
-                        Text(msg).font(.caption).foregroundStyle(.secondary)
-                    }
-
-                    // Garmin Connect / Wahoo ELEMNT / Komoot / RWGPS
+                    // Garmin Connect / Wahoo ELEMNT / Strava GPX Export
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Garmin Connect · Wahoo · Komoot · RWGPS")
+                            Text("Strava · Garmin Connect · Wahoo · Komoot")
                                 .font(.subheadline.weight(.semibold))
-                            Text("Supported via 1-tap GPX import/export in Plan & Library (open exported GPX directly in Garmin Connect or Wahoo ELEMNT).")
+                            Text("Export any planned route or recorded ride as a standard GPX file in 1 tap from Plan or Library to open directly in Strava, Garmin Connect, or Wahoo ELEMNT.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     } icon: {
                         Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
                             .foregroundStyle(.cyan)
+                    }
+
+                    // Optional Advanced Strava Personal API Auto-Upload (tucked cleanly for power users)
+                    DisclosureGroup("Advanced: Personal Strava API Auto-Upload") {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Strava Direct Upload")
+                                        .font(.subheadline.weight(.semibold))
+                                    Text(strava.isConnected ? "Connected as \(strava.athleteName ?? "Cyclist")" : "Optional OAuth upload using your personal Strava API key")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "flame.fill")
+                                    .foregroundStyle(.orange)
+                            }
+                            Spacer()
+                            if strava.isConnected {
+                                Button("Disconnect", role: .destructive) {
+                                    strava.disconnect()
+                                }
+                                .buttonStyle(.bordered)
+                            } else {
+                                Button("Configure") {
+                                    showStravaConfig = true
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(.orange)
+                            }
+                        }
+
+                        if strava.isConnected {
+                            Toggle("Auto-Upload Rides to Strava", isOn: $strava.autoUploadEnabled)
+                        }
+                        if let msg = strava.statusMessage {
+                            Text(msg).font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
 

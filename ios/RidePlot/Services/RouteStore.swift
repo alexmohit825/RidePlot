@@ -32,6 +32,15 @@ final class RouteStore: ObservableObject {
         completedRideCount = UserDefaults.standard.integer(forKey: "rideplot_completed_count")
 
         loadAll()
+
+        // Seed curated starter routes on first launch so new riders & reviewers can explore immediately
+        if !UserDefaults.standard.bool(forKey: "rideplot_seeded_samples_v1") {
+            if savedRoutes.isEmpty {
+                savedRoutes = SampleRoutes.curatedStarterRoutes()
+                persistRoutes()
+            }
+            UserDefaults.standard.set(true, forKey: "rideplot_seeded_samples_v1")
+        }
     }
 
     private func loadAll() {

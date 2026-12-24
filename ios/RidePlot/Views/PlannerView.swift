@@ -215,10 +215,22 @@ struct PlannerView: View {
                         Image(systemName: "hand.tap.fill")
                             .foregroundStyle(Color.accentColor)
                         Text(waypoints.isEmpty
-                             ? "Tap anywhere on the map to place your Start point."
+                             ? "Tap map to plot Start, or load a sample route."
                              : "Tap a second point on the map to plot your \(selectedProfile.title) route.")
                             .font(.subheadline.weight(.medium))
                         Spacer()
+                        if waypoints.isEmpty {
+                            Button("Demo Route") {
+                                let demo = SampleRoutes.palouseGravelLoop()
+                                selectedProfile = demo.profile
+                                waypoints = demo.waypoints
+                                activeDraft = demo
+                                isDrawerExpanded = true
+                                fitTrigger += 1
+                            }
+                            .font(.caption.weight(.bold))
+                            .buttonStyle(.borderedProminent)
+                        }
                     }
                     .padding(14)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))

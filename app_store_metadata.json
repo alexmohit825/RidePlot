@@ -1,23 +1,31 @@
 {
-  "app_name": "RidePlot: Bike Route & GPS",
-  "subtitle": "Gravel, Road & Climb Cockpit",
-  "bundle_id": "com.alexmohit.RidePlot",
-  "sku": "RIDEPLOT_IOS_2026",
-  "version": "1.0.0",
-  "copyright": "2026 A. Alex Mohit",
-  "primary_category": "NAVIGATION",
-  "secondary_category": "HEALTH_AND_FITNESS",
-  "price_tier": "0",
-  "keywords": "ride,plot,cycling,komoot,rwgps,gpx,trail,bikepacking,varia,radar,elevation,cadence,map,offline,tour",
-  "promotional_text": "Plan gravel, road, and quiet bike routes with surface breakdowns, live ClimbPro profiles, headwind forecasts, custom cue sheets, and Garmin Varia BLE radar.",
-  "description": "RidePlot combines precision cycling route planning with a pro handlebar GPS bike computer.\n\nPLAN SMARTER ROUTES\n- Multi-profile cycling router for Road, Gravel, MTB, Quiet Low-Traffic roads, and E-Bike.\n- Surface & Waytype Breakdown bars show exact percentages of pavement, gravel, dirt, cycleways, and main roads before you roll out.\n- Traffic Stress Score (LTS 1-4) helps you avoid high-speed arterials.\n- Automatic Climb Detection categorizes every climb (Cat 4 to HC) with grade-colored profiles.\n- Time-Warped Wind & Weather Timeline forecasts headwinds, tailwinds, temperature, and rain matched to your projected arrival time along the route.\n- Search Along Route finds drinking water, cafes, bike shops, repair stations, and restrooms.\n- Editable Cue Sheets let you add custom turn or water alerts, plus lossless GPX import and export.\n\nPRO HANDLEBAR COCKPIT\n- Switchable CyclOSM cycling topo, OpenTopo, Standard, and Satellite map layers with offline corridor caching.\n- Live ClimbPro Drawer shows your real-time position, remaining climb distance, vertical gain, and live gradient.\n- Hands-free Voice Turn-by-Turn navigation works with your screen locked and ducks background audio.\n- CoreBluetooth Sensor Hub connects BLE Heart Rate, Speed/Cadence, Power Meters, and Garmin Varia Rearview Radar with live approaching-vehicle threat alerts.\n- OLED Smart-Dim Battery Mode extends battery life on all-day rides.\n- Live Safety Beacon lets family and friends follow your ride progress on a live web map.\n- Syncs completed rides to Apple Health.",
-  "support_url": "https://github.com/alexmohit825/RidePlot",
-  "marketing_url": "https://github.com/alexmohit825/RidePlot",
-  "privacy_policy_url": "https://github.com/alexmohit825/RidePlot/blob/main/PRIVACY.md",
-  "review_contact": {
-    "first_name": "Alex",
-    "last_name": "Mohit",
-    "email": "mohalex@gmail.com",
-    "phone": "+12066503283"
+  "app_identity": {
+    "app_name": "RidePlot: Bike Route & GPS",
+    "bundle_id": "com.alexmohit.RidePlot",
+    "sku": "RIDEPLOT_IOS_2026",
+    "version": "1.0.1",
+    "price_tier": "0"
+  },
+  "general_information": {
+    "subtitle": "Gravel, Road & Climb Cockpit",
+    "primary_category": "NAVIGATION",
+    "secondary_category": "HEALTH_AND_FITNESS",
+    "privacy_policy_url": "https://github.com/alexmohit825/RidePlot/blob/main/PRIVACY.md"
+  },
+  "version_metadata": {
+    "copyright": "2026 A. Alex Mohit",
+    "keywords": "ride,plot,cycling,gpx,trail,bikepacking,radar,elevation,cadence,map,offline,tour,wind,cues,mtb,hill",
+    "promotional_text": "Free outdoor cycling route studio & handlebar GPS cockpit with surface breakdowns, climb profiling, arrival-time wind forecasts, offline map caching & Bluetooth bike radar.",
+    "description": "RidePlot is a free outdoor cycling route planner and handlebar GPS bike computer built for iPhone and iPad.\n\nPLAN SMARTER OUTDOOR ROUTES\n- Multi-profile cycling router for Road, Gravel, MTB, Quiet low-traffic paths, and E-Bike.\n- Surface & Waytype Breakdown bars display exact percentages of pavement, gravel, dirt, cycleways, quiet streets, and main roads before you roll out.\n- Traffic Stress Score (LTS 1-4) helps you pick calmer, safer cycling arteries.\n- Auto-Categorized Climb Profiles detect hills (Cat 4 to HC) with interactive grade-colored elevation scrubbing.\n- Time-Warped Wind & Weather Timeline calculates headwinds, tailwinds, crosswinds, temperature, and rain chance matched to your projected arrival time along each leg.\n- Search Along Route locates nearby cafes, bike shops, and parks to add as stops.\n- Editable Cue Sheets let you add custom voice reminders (water stops, regroup points) plus lossless GPX 1.1 import and export.\n\nPRO HANDLEBAR GPS COCKPIT\n- Silky-smooth Apple Vector, Dark Vector, Satellite, CyclOSM cycling topo, and OpenTopo map layers with 1-tap GPS recentering and offline corridor caching.\n- Live ClimbPro Drawer activates automatically as you approach categorized climbs with remaining distance, vertical gain, and live gradient.\n- Hands-free Voice Turn-by-Turn navigation speaks cues with the screen locked and ducks background audio.\n- CoreBluetooth Sensor Hub pairs BLE Heart Rate, Speed/Cadence, Power Meters, and Bluetooth rearview bike radars (compatible with Garmin Varia RTL515/RVR315/RCT715).\n- OLED Smart-Dim battery saver mode for all-day endurance rides.\n- Live Safety Beacon generates a shareable browser link so family can watch your ride progress.\n- Syncs completed outdoor cycling workouts and GPS routes directly to Apple Health.",
+    "support_url": "https://github.com/alexmohit825/RidePlot",
+    "marketing_url": "https://github.com/alexmohit825/RidePlot"
+  },
+  "app_review_information": {
+    "contact_first_name": "Alex",
+    "contact_last_name": "Mohit",
+    "contact_email": "mohalex@gmail.com",
+    "contact_phone": "+12066503283",
+    "sign_in_required": false,
+    "review_notes": "Thank you for reviewing RidePlot! No account or sign-in is required and the app is 100% free.\n\nHOW TO TEST IMMEDIATELY FROM A DESK:\n1. Dismiss or review the 4-step Quick-Start Guide.\n2. On the Plan tab, tap the 'Demo Route' button (or open the Library tab to view 3 preloaded Pacific Northwest routes: Palouse Golden Hills Gravel Loop, Issaquah Alps Climb Challenge, Lake Sammamish Quiet Bikeway).\n3. Inspect the interactive bottom drawer tabs: Surface & Wind (OSM surface/waytype breakdown, LTS traffic stress score, arrival-time wind timeline), Elevation (drag across chart to scrub the map cursor + view categorized ClimbPro hills), Cues (add custom cues), and POIs.\n4. You can also tap any two locations on the map to generate a live cycling route via our Valhalla/Open-Meteo gateway, switch map layers (Smooth Vector, Dark Vector, Satellite, CyclOSM, Topo), or toggle Route Line vs Grade Color.\n5. HealthKit: Tap Settings -> Connect Apple Health to verify cycling workout & GPS route saving permissions.\n6. CoreBluetooth: Settings -> Scan pairs standard BLE Heart Rate, Speed/Cadence, Power Meters, and Bluetooth rearview bike radars (no hardware required to use planning or GPS navigation).\n\nDistinct from CycleHub (our indoor smart-trainer sync app), RidePlot is an outdoor multi-surface GPS route studio, weather/climb analyzer, and handlebar navigation cockpit."
   }
 }
